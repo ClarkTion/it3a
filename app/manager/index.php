@@ -11,7 +11,7 @@ $section = $_GET['section'] ?? 'clients';
 // CRUD Operations
 $action = $_GET['action'] ?? '';
 
-// ==================== STUDENTS ====================
+// ==================== CLIENTS ====================
 
 // Fetch clients
 if ($section === 'clients') {
@@ -109,33 +109,33 @@ if ($section === 'clients' && $action === 'update') {
 
 // ==================== BOOKS ====================
 
-// Fetch Books
-if ($section === 'books') {
+// Fetch lots
+if ($section === 'lots') {
     $stmt = $pdo->query("
         SELECT *
-        FROM books
-        ORDER BY book_id DESC
+        FROM lots
+        ORDER BY lot_id DESC
     ");
 
-    $books = $stmt->fetchAll();
+    $lots = $stmt->fetchAll();
 }
 
-// Create Books
-if ($section === 'books' && $action === 'create') {
+// Create lots
+if ($section === 'lots' && $action === 'create') {
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $title = trim($_POST['book_title'] ?? '');
-        $author = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
+        $title = trim($_POST['deceased_name'] ?? '');
+        $author = trim($_POST['lot_owner'] ?? '');
+        $category = trim($_POST['lot_category'] ?? '');
 
         if ($title !== '' && $author !== '' && $category !== '') {
 
             $stmt = $pdo->prepare("
-                INSERT INTO books (
-                    book_title,
-                    book_author,
-                    book_category
+                INSERT INTO lots (
+                    deceased_name,
+                    lot_owner,
+                    lot_category
                 )
                 VALUES (?, ?, ?)
             ");
@@ -146,57 +146,57 @@ if ($section === 'books' && $action === 'create') {
                 $category,
             ]);
 
-            header("Location: index.php?section=books");
+            header("Location: index.php?section=lots");
             exit;
         }
     }
 }
 
-// Book Update
-if ($section === 'books' && $action === 'update') {
+// Lot Update
+if ($section === 'lots' && $action === 'update') {
 
-    $book_id = (int) ($_GET['id'] ?? 0);
+    $lot_id = (int) ($_GET['id'] ?? 0);
     
-    // Retrieve book info by default
+    // Retrieve lot info by default
     $stmt = $pdo->prepare("
         SELECT *
-        FROM books
-        WHERE book_id = ?
+        FROM lots
+        WHERE lot_id = ?
     ");
 
-    $stmt->execute([$book_id]);
+    $stmt->execute([$lot_id]);
 
-    $book = $stmt->fetch();
+    $lot = $stmt->fetch();
 
-    // Update Book Info
+    // Update Lot Info
      
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $title = trim($_POST['book_title'] ?? '');
-        $author = trim($_POST['book_author'] ?? '');
-        $category = trim($_POST['book_category'] ?? '');
+        $title = trim($_POST['deceased_name'] ?? '');
+        $author = trim($_POST['lot_owner'] ?? '');
+        $category = trim($_POST['lot_category'] ?? '');
 
         if($title !== '' && $author !='' && $category !==''){
 
-      $sql=("
-            UPDATE books
+      $stmt=$pdo->prepare ("
+            UPDATE lots
             SET
-                book_title = ?,
-                book_author = ?,
-                book_category = ?
-            WHERE book_id = ? 
+                deceased_name = ?,
+                lot_owner = ?,
+                lot_category = ?
+            WHERE lot_id = ? 
         ");
 
         $stmt->execute([
             $title,
             $author,
             $category,
-            $book_id
+            $lot_id
         ]);
 
-        $_SESSION['alert'] = 'Book Updated Successfully';
+        $_SESSION['alert'] = 'Lot Updated Successfully';
 
-        header("Location: index.php?section=books");
+        header("Location: index.php?section=lots");
         exit;
         }
     }
@@ -219,7 +219,7 @@ if ($section === 'borrow') {
 
     $students = $stmt->fetchAll();
 
-    // Fetch books for borrow form
+    // Fetch lots for borrow form
     $stmt = $pdo->query("
         SELECT
             book_id,
@@ -407,7 +407,7 @@ $borrowRecords = $stmt->fetchAll();
     <h1>Simple Library System</h1>
     <nav>
         <a href="index.php?section=clients">Clients</a>
-        <a href="index.php?section=books">Books</a>
+        <a href="index.php?section=lots">Books</a>
         <a href="index.php?section=borrow">Borrow</a>
     </nav>
     <hr>
@@ -515,61 +515,61 @@ $borrowRecords = $stmt->fetchAll();
 
     <?php endif; ?>
 
-    <?php if ($section === 'books'): ?>
-        <h1>Books</h1>
+    <?php if ($section === 'lots'): ?>
+        <h1>Lots</h1>
         <p>
-            <a href="index.php?section=books&action=create">
-                Add Book
+            <a href="index.php?section=lots&action=create">
+                Add Lot
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h2>Add Book</h2>
+            <h2>Add Lot</h2>
 
             <form method="POST">
                 <p>
-                    <label>Title:</label>
+                    <label>Deceased Name:</label>
                     <br>
-                    <input type="text" name="book_title" required />
+                    <input type="text" name="deceased_name" required />
                 </p>
 
                 <p>
-                    <label>Author:</label>
+                    <label>Owner:</label>
                     <br>
-                    <input type="text" name="book_author" required />
+                    <input type="text" name="lot_owner" required />
                 </p>
 
                 <p>
                     <label>Category:</label>
                     <br>
-                    <input type="text" name="book_category" required />
+                    <input type="text" name="lot_category" required />
                 </p>
 
                 <button type="submit">Save</button>
-                <a href="index.php?section=books">Cancel</a>
+                <a href="index.php?section=lots">Cancel</a>
             </form>
 
         <?php elseif ($action === 'update'): ?>
 
-            <h2>Update Book</h2>
+            <h2>Update Lot</h2>
 
             <form method="POST">
                 <p>
-                    <label>Title:</label>
+                    <label>Deceased Name:</label>
                     <br>
                     <input type="text"
-                           name="book_title"
-                           value="<?= htmlspecialchars($book['book_title'] ?? '') ?>"
+                           name="deceased_name"
+                           value="<?= htmlspecialchars($lot['deceased_name'] ?? '') ?>"
                            required />
                 </p>
 
                 <p>
-                    <label>Author:</label>
+                    <label>Owner</label>
                     <br>
                     <input type="text"
-                           name="book_author"
-                           value="<?= htmlspecialchars($book['book_author'] ?? '') ?>"
+                           name="lot_owner"
+                           value="<?= htmlspecialchars($lot['lot_owner'] ?? '') ?>"
                            required />
                 </p>
 
@@ -577,13 +577,13 @@ $borrowRecords = $stmt->fetchAll();
                     <label>Category:</label>
                     <br>
                     <input type="text"
-                           name="book_category"
-                           value="<?= htmlspecialchars($book['book_category'] ?? '') ?>"
+                           name="lot_category"
+                           value="<?= htmlspecialchars($lot['lot_category'] ?? '') ?>"
                            required />
                 </p>
 
                 <button type="submit">Update</button>
-                <a href="index.php?section=books">Cancel</a>
+                <a href="index.php?section=lots">Cancel</a>
             </form>
 
         <?php else: ?>
@@ -592,26 +592,26 @@ $borrowRecords = $stmt->fetchAll();
                 <thead>
                     <tr>
                         <th>ID</th>
-                        <th>Title</th>
-                        <th>Author</th>
+                        <th>Deceased Name</th>
+                        <th>Owner</th>
                         <th>Category</th>
-                        <th>Created At</th>
+                        <th>Reserved At</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($books as $book): ?>
+                    <?php foreach ($lots as $lot): ?>
                         <tr>
-                            <td><?= htmlspecialchars($book['book_id']) ?></td>
-                            <td><?= htmlspecialchars($book['book_title']) ?></td>
-                            <td><?= htmlspecialchars($book['book_author']) ?></td>
-                            <td><?= htmlspecialchars($book['book_category']) ?></td>
-                            <td><?= htmlspecialchars($book['book_created_at'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($lot['lot_id']) ?></td>
+                            <td><?= htmlspecialchars($lot['deceased_name']) ?></td>
+                            <td><?= htmlspecialchars($lot['lot_owner']) ?></td>
+                            <td><?= htmlspecialchars($lot['lot_category']) ?></td>
+                            <td><?= htmlspecialchars($lot['lot_reserved_at'] ?? '') ?></td>
                             <td>
-                                <a href="index.php?section=books&action=update&id=<?= $book['book_id'] ?>">Edit</a>
+                                <a href="index.php?section=lots&action=update&id=<?= $lot['lot_id'] ?>">Edit</a>
                                 |
-                                <a href="index.php?section=books&action=delete&id=<?= $book['book_id'] ?>"
-                                   onclick="return confirm('Are you sure deleting this book?');">Delete</a>
+                                <a href="index.php?section=lots&action=delete&id=<?= $lot['lot_id'] ?>"
+                                   onclick="return confirm('Are you sure deleting this lot?');">Delete</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>
