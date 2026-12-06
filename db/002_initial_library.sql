@@ -25,7 +25,7 @@ CREATE TABLE IF NOT EXISTS lots(
     lot_id INT AUTO_INCREMENT PRIMARY KEY,
 
     -- Book details
-    lot_title VARCHAR(50) NOT NULL,
+    deceased_name VARCHAR(50) NOT NULL,
     lot_owner VARCHAR(100) NOT NULL,
     lot_category VARCHAR(50) NOT NULL,
 
@@ -36,7 +36,7 @@ CREATE TABLE IF NOT EXISTS lots(
 DEFAULT CHARSET=utf8mb4
 COLLATE=utf8mb4_general_ci;
 
-Table #3 payment 
+-- Table #3 payment 
 CREATE TABLE IF NOT EXISTS payment (
     -- Primary key for borrow table
     payment_id INT AUTO_INCREMENT PRIMARY KEY,
@@ -48,8 +48,6 @@ CREATE TABLE IF NOT EXISTS payment (
     -- payment timestamp not null by default
     payment_date TIMESTAMP NOT NULL
     DEFAULT CURRENT_TIMESTAMP,
-
-    DEFAULT NULL,
 
      -- payment table constraints and foreign keys
     CONSTRAINT fk_payment_client
@@ -74,9 +72,9 @@ INSERT INTO clients (
     client_last_name,
     client_contact
 ) VALUES
-    ('Ariana', 'Grande', 'BSIT'),
-    ('Olivia', 'Rodrigo', 'BSBA'),
-    ('Sabrina', 'Carpenter', 'BSPharm');
+    ('Ariana', 'Grande', '123456'),
+    ('Olivia', 'Rodrigo', '789012'),
+    ('Sabrina', 'Carpenter', '345678');
   
 -- Insert statement #2: Insert Books
   INSERT INTO lots (
