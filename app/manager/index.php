@@ -302,7 +302,7 @@ if ($section === 'payment') {
         $stmt = $pdo->prepare("
             UPDATE payment
             SET verified_at = CURRENT_TIMESTAMP,
-                payment_status = 'Paid'
+                payment_status = 'Approved'
             WHERE payment_id = ?
         ");
 

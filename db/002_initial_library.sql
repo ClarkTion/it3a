@@ -28,6 +28,7 @@ CREATE TABLE IF NOT EXISTS lots(
     deceased_name VARCHAR(50) NOT NULL,
     lot_owner VARCHAR(100) NOT NULL,
     lot_category VARCHAR(50) NOT NULL,
+    lot_reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 
     -- Book created at timestamp
     lot_reserved_at TIMESTAMP NOT NULL
@@ -48,6 +49,12 @@ CREATE TABLE IF NOT EXISTS payment (
     -- payment timestamp not null by default
     payment_date TIMESTAMP NOT NULL
     DEFAULT CURRENT_TIMESTAMP,
+
+    -- payment verified timestamp can be null
+    verified_at TIMESTAMP NULL DEFAULT NULL,
+    
+    -- payment status
+    payment_status ENUM('Pending', 'Approved') NOT NULL DEFAULT 'Pending',
 
      -- payment table constraints and foreign keys
     CONSTRAINT fk_payment_client
@@ -78,13 +85,13 @@ INSERT INTO clients (
   
 -- Insert statement #2: Insert Books
   INSERT INTO lots (
-    lot_title,
+    deceased_name,
     lot_owner,
     lot_category
 ) VALUES
-    ('The Count of Monte Cristo', 'Alexandre Dumas', 'Fiction'),
-    ('Circe', 'Madeline Miller', 'Historical Fiction'),
-    ('Remarkably Bright Creatures', 'Shelby Van Pelt', 'Mystery');
+    ('Juan Dela Cruz', 'Maria Dela Cruz', 'Lawn Lot'),
+    ('Pedro Santos', 'Elena Santos', 'Garden Lot'),
+    ('Jose Reyes', 'Clara Reyes', 'Mausoleum');
     
 
 -- Insert statement #3: Insert Borrow transactions
