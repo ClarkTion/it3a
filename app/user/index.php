@@ -6,39 +6,39 @@ require_once '../../config/config.php';
 //session_start();
 
 // Determine current section
-$section = $_GET['section'] ?? 'students';
+$section = $_GET['section'] ?? 'clients';
 
 // CRUD Operations
 $action = $_GET['action'] ?? '';
 
 // ==================== STUDENTS ====================
 
-// Fetch students
-if ($section === 'students') {
+// Fetch clients
+if ($section === 'clients') {
     $stmt = $pdo->query("
         SELECT *
-        FROM students
-        ORDER BY student_id DESC
+        FROM clients
+        ORDER BY client_id DESC
     ");
 
-    $students = $stmt->fetchAll();
+    $clients = $stmt->fetchAll();
 }
 
-// Create Student
-if ($section === 'students' && $action === 'create') {
+// Create Client
+if ($section === 'clients' && $action === 'create') {
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
+        $firstName = trim($_POST['client_first_name'] ?? '');
+        $lastName = trim($_POST['client_last_name'] ?? '');
+        $contact = trim($_POST['client_contact'] ?? '');
 
-        if ($firstName !== '' && $lastName !== '' && $course !== '') {
+        if ($firstName !== '' && $lastName !== '' && $contact !== '') {
 
             $sql = "
-                INSERT INTO students (
-                    student_first_name,
-                    student_last_name,
-                    student_course
+                INSERT INTO clients (
+                    client_first_name,
+                    client_last_name,
+                    client_contact
                 )
                 VALUES (?, ?, ?)
             ";
@@ -48,46 +48,46 @@ if ($section === 'students' && $action === 'create') {
             $stmt->execute([
                 $firstName,
                 $lastName,
-                $course,
+                $contact,
             ]);
 
-            header("Location: index.php?section=students");
+            header("Location: index.php?section=clients");
             exit;
         }
     }
 }
 
-// Update Student
-if ($section === 'students' && $action === 'update') {
-    $studentId = (int) ($_GET['id'] ?? 0);
+// Update Client
+if ($section === 'clients' && $action === 'update') {
+    $clientId = (int) ($_GET['id'] ?? 0);
 
-    // Retrieve Student Information
+    // Retrieve Client Information
     $stmt = $pdo->prepare("
         SELECT *
-        FROM students
-        WHERE student_id = ?
+        FROM clients
+        WHERE client_id = ?
     ");
 
-    $stmt->execute([$studentId]);
+    $stmt->execute([$clientId]);
 
-    $student = $stmt->fetch();
+    $client = $stmt->fetch();
 
-    // Update Student Information 
+    // Update Client Information 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
-        $firstName = trim($_POST['student_first_name'] ?? '');
-        $lastName = trim($_POST['student_last_name'] ?? '');
-        $course = trim($_POST['student_course'] ?? '');
+        $firstName = trim($_POST['client_first_name'] ?? '');
+        $lastName = trim($_POST['client_last_name'] ?? '');
+        $contact = trim($_POST['client_contact'] ?? '');
 
-        if ($firstName !== '' && $lastName !== '' && $course !== '') {
+        if ($firstName !== '' && $lastName !== '' && $contact !== '') {
 
             $sql = "
-                UPDATE students
+                UPDATE clients
                 SET
-                    student_first_name = ?,
-                    student_last_name = ?,
-                    student_course = ?
-                WHERE student_id = ?
+                    client_first_name = ?,
+                    client_last_name = ?,
+                    client_contact = ?
+                WHERE client_id = ?
             ";
 
             $stmt = $pdo->prepare($sql);
@@ -95,13 +95,13 @@ if ($section === 'students' && $action === 'update') {
             $stmt->execute([
                 $firstName,
                 $lastName,
-                $course,
-                $studentId
+                $contact,
+                $clientId
             ]);
 
-            $_SESSION['alert'] = 'Student Updated Successfully';
+            $_SESSION['alert'] = 'Client Updated Successfully';
 
-            header("Location: index.php?section=students");
+            header("Location: index.php?section=clients");
             exit;
         }
     }
@@ -406,77 +406,77 @@ $borrowRecords = $stmt->fetchAll();
 <body>
     <h1>Simple Library System</h1>
     <nav>
-        <a href="index.php?section=students">Students</a>
+        <a href="index.php?section=clients">Clients</a>
         <a href="index.php?section=books">Books</a>
         <a href="index.php?section=borrow">Borrow</a>
     </nav>
     <hr>
 
-    <?php if ($section === 'students'): ?>
-        <h1>Students</h1>
+    <?php if ($section === 'clients'): ?>
+        <h1>Clients</h1>
         <p>
-            <a href="index.php?section=students&action=create">
-                Add Student
+            <a href="index.php?section=clients&action=create">
+                Add Client
             </a>
         </p>
 
         <?php if ($action === 'create'): ?>
 
-            <h2>Add Student</h2>
+            <h2>Add Client</h2>
 
             <form method="POST">
                 <p>
                     <label>First Name</label>
                     <br>
-                    <input type="text" name="student_first_name" required />
+                    <input type="text" name="client_first_name" required />
                 </p>
                 <p>
                     <label>Last Name</label>
                     <br>
-                    <input type="text" name="student_last_name" required />
+                    <input type="text" name="client_last_name" required />
                 </p>
                 <p>
-                    <label>Course</label>
+                    <label>Contact</label>
                     <br>
-                    <input type="text" name="student_course" required />
+                    <input type="text" name="client_contact" required />
                 </p>
 
                 <button type="submit">Save</button>
-                <a href="index.php?section=students">Cancel</a>
+                <a href="index.php?section=clients">Cancel</a>
             </form>
 
         <?php elseif ($action === 'update'): ?>
 
-            <h2>Update Student</h2>
+            <h2>Update Client</h2>
 
             <form method="POST">
                 <p>
                     <label>First Name</label>
                     <br>
                     <input type="text"
-                           name="student_first_name"
-                           value="<?= htmlspecialchars($student['student_first_name'] ?? '') ?>"
+                           name="client_first_name"
+                           value="<?= htmlspecialchars($client['client_first_name'] ?? '') ?>"
                            required />
                 </p>
                 <p>
                     <label>Last Name</label>
                     <br>
                     <input type="text"
-                           name="student_last_name"
-                           value="<?= htmlspecialchars($student['student_last_name'] ?? '') ?>"
+                           name="client_last_name"
+                           value="<?= htmlspecialchars($client['client_last_name'] ?? '') ?>"
                            required />
                 </p>
                 <p>
-                    <label>Course</label>
+                    <label>Contact</label>
                     <br>
                     <input type="text"
-                           name="student_course"
-                           value="<?= htmlspecialchars($student['student_course'] ?? '') ?>"
+                           name="client_contact"
+                           value="<?= htmlspecialchars($client['client_contact'] ?? '') ?>"
                            required />
                 </p>
 
                 <button type="submit">Save</button>
-                <a href="index.php?section=students">Cancel</a>
+                <a href="index.php?section=clients">Cancel</a>
             </form>
 
         <?php else: ?>
@@ -487,24 +487,21 @@ $borrowRecords = $stmt->fetchAll();
                         <th>ID</th>
                         <th>First Name</th>
                         <th>Last Name</th>
-                        <th>Courses</th>
+                        <th>Contact</th>
                         <th>Created At</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
-                    <?php foreach ($students as $student): ?>
+                    <?php foreach ($clients as $client): ?>
                         <tr>
-                            <td><?= htmlspecialchars($student['student_id']) ?></td>
-                            <td><?= htmlspecialchars($student['student_first_name']) ?></td>
-                            <td><?= htmlspecialchars($student['student_last_name']) ?></td>
-                            <td><?= htmlspecialchars($student['student_course']) ?></td>
-                            <td><?= htmlspecialchars($student['student_created_at'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($client['client_id']) ?></td>
+                            <td><?= htmlspecialchars($client['client_first_name']) ?></td>
+                            <td><?= htmlspecialchars($client['client_last_name']) ?></td>
+                            <td><?= htmlspecialchars($client['client_contact']) ?></td>
+                            <td><?= htmlspecialchars($client['client_created_at'] ?? '') ?></td>
                             <td>
-                                <a href="index.php?section=students&action=update&id=<?= $student['student_id'] ?>">Edit</a>
-                                |
-                                <a href="index.php?section=students&action=delete&id=<?= $student['student_id'] ?>"
-                                   onclick="return confirm('Are you sure deleting this student?');">Delete</a>
+                                <a href="index.php?section=clients&action=update&id=<?= $client['client_id'] ?>">Edit</a>
                             </td>
                         </tr>
                     <?php endforeach; ?>

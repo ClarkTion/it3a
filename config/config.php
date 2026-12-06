@@ -9,7 +9,7 @@ require_once(__DIR__ . '/../functions/csrf.php');
 define('BASE_URL','http://localhost/it3a');
 
 define('DB_HOST','localhost');
-define('DB_NAME','it3a_lab_db');
+define('DB_NAME','test212');
 define('DB_USER','root');
 define('DB_PASS','');
 
