@@ -8,6 +8,12 @@ require_once '../../config/config.php';
 // Determine current section
 $section = $_GET['section'] ?? 'clients';
 
+// Dashboard
+if ($section === 'dashboard') {
+    require 'dashboard.php';
+    exit;
+}
+
 // CRUD Operations
 $action = $_GET['action'] ?? '';
 
@@ -407,6 +413,7 @@ $paymentRecords = $stmt->fetchAll();
 <body>
     <h1>Cemetery Management System</h1>
     <nav>
+        <a href="index.php?section=dashboard">Dashboard</a>
         <a href="index.php?section=clients">Clients</a>
         <a href="index.php?section=lots">Lots</a>
         <a href="index.php?section=payment">Payment</a>
