@@ -8,6 +8,12 @@ require_once '../../config/config.php';
 // Determine current section
 $section = $_GET['section'] ?? 'clients';
 
+// Dashboard
+if ($section === 'dashboard') {
+    require 'dashboard.php';
+    exit;
+}
+
 // CRUD Operations
 $action = $_GET['action'] ?? '';
 

@@ -106,7 +106,7 @@ function navAction($section, $currentSection){
 
 <header class="app-header">
     <h1><span class="material-icons">local_library</span> 
-    Library Dashboard
+    Cemetery Dashboard
     </h1>
 
     <nav class="nav-links">
@@ -115,23 +115,21 @@ function navAction($section, $currentSection){
         Dashboard
         </a>
 
-        <a href="index.php?section=students" class="<?= navAction('students', $currentSection) ?>">
+        <a href="index.php?section=clients" class="<?= navAction('clients', $currentSection) ?>">
         <span class="material-icons">people</span>
-        Students
+        Clients
         </a>
 
-        <a href="index.php?section=books" class="<?= navAction('books', $currentSection) ?>">
+        <a href="index.php?section=lots" class="<?= navAction('lots', $currentSection) ?>">
         <span class="material-icons">menu_book</span>
-        Books
+        Lots
         </a>
 
-        <a href="index.php?section=borrow" class="<?= navAction('borrow', $currentSection) ?>">
+        <a href="index.php?section=payment" class="<?= navAction('payment', $currentSection) ?>">
         <span class="material-icons">swap_horiz</span>
-        Borrow
+        Payment
         </a>
 
     </nav>
 
 </header>
-
-

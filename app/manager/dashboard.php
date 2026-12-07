@@ -1,77 +1,60 @@
 <?php
-$host = 'localhost';
-$db   = 'it30a_lab_db';
-$user = 'root';
-$pass = '';
-$charset = 'utf8mb4';
-
-$dsn = "mysql:host=$host;dbname=$db;charset=$charset";
-
-$options = [
-    PDO::ATTR_ERRMODE            => PDO::ERRMODE_EXCEPTION,
-    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-    PDO::ATTR_EMULATE_PREPARES   => false,
-];
-try {
-    $pdo = new PDO($dsn, $user, $pass, $options);
-} catch (PDOException $e) {
-    die("Database connection failed: " . $e->getMessage());
-}
+require_once '../../config/config.php';
 // ---------- 1. KPI COUNTS ----------
-$studentCount  = $pdo->query("SELECT COUNT(*) FROM students")->fetchColumn();
-$bookCount     = $pdo->query("SELECT COUNT(*) FROM books")->fetchColumn();
-$totalBorrows  = $pdo->query("SELECT COUNT(*) FROM borrow")->fetchColumn();
-$activeBorrows = $pdo->query("SELECT COUNT(*) FROM borrow WHERE borrow_return_date IS NULL")->fetchColumn();
-// ---------- 2. BOOKS BY CATEGORY ----------
+$clientCount   = $pdo->query("SELECT COUNT(*) FROM clients")->fetchColumn();
+$lotCount      = $pdo->query("SELECT COUNT(*) FROM lots")->fetchColumn();
+$totalPayments = $pdo->query("SELECT COUNT(*) FROM payment")->fetchColumn();
+$pendingPayments = $pdo->query("SELECT COUNT(*) FROM payment WHERE verified_at IS NULL")->fetchColumn();
+// ---------- 2. LOTS BY CATEGORY ----------
 $catStmt = $pdo->query("
-    SELECT book_category, COUNT(*) AS cnt
-    FROM books
-    GROUP BY book_category
+    SELECT lot_category, COUNT(*) AS cnt
+    FROM lots
+    GROUP BY lot_category
     ORDER BY cnt DESC
 ");
 $categories = [];
 $categoryCounts = [];
 while ($row = $catStmt->fetch()) {
-    $categories[]     = $row['book_category'];
+    $categories[]     = $row['lot_category'];
     $categoryCounts[] = (int) $row['cnt'];
 }
- // ---------- 3. BORROW ACTIVITY LAST 7 DAYS ----------
+ // ---------- 3. PAYMENT ACTIVITY LAST 7 DAYS ----------
 $dailyStmt = $pdo->query("
-    SELECT DATE(borrow_date) AS day, COUNT(*) AS cnt
-    FROM borrow
-    WHERE borrow_date >= CURDATE() - INTERVAL 6 DAY
-    GROUP BY DATE(borrow_date)
+    SELECT DATE(payment_date) AS day, COUNT(*) AS cnt
+    FROM payment
+    WHERE payment_date >= CURDATE() - INTERVAL 6 DAY
+    GROUP BY DATE(payment_date)
     ORDER BY day ASC
 ");
-$borrowByDay = [];
+$paymentByDay = [];
 
 while ($row = $dailyStmt->fetch()) {
-    $borrowByDay[$row['day']] = (int) $row['cnt'];
+    $paymentByDay[$row['day']] = (int) $row['cnt'];
 }
 // Generate labels and counts for the last 7 days
 $dayLabels = [];
-$dailyBorrows = [];
+$dailyPayments = [];
 
 for ($i = 6; $i >= 0; $i--) {
     $date = date('Y-m-d', strtotime("-$i days"));
     $dayLabels[] = date('D', strtotime($date));
-    $dailyBorrows[] = $borrowByDay[$date] ?? 0;
+    $dailyPayments[] = $paymentByDay[$date] ?? 0;
 }
-// ---------- 4. RECENT BORROWS ----------
+// ---------- 4. RECENT PAYMENTS ----------
 
 $recentStmt = $pdo->query("
     SELECT
-        s.student_first_name,
-        s.student_last_name,
-        b.book_title,
-        br.borrow_return_date
-    FROM borrow br
-    INNER JOIN students s ON br.student_id = s.student_id
-    INNER JOIN books b ON br.book_id = b.book_id
-    ORDER BY br.borrow_id DESC
+        c.client_first_name,
+        c.client_last_name,
+        l.deceased_name,
+        p.verified_at
+    FROM payment p
+    INNER JOIN clients c ON p.client_id = c.client_id
+    INNER JOIN lots l ON p.lot_id = l.lot_id
+    ORDER BY p.payment_id DESC
     LIMIT 5
 ");
-$recentBorrows = $recentStmt->fetchAll();
+$recentPayments = $recentStmt->fetchAll();
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -79,7 +62,7 @@ $recentBorrows = $recentStmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library · Dashboard</title>
+    <title>Cemetery · Dashboard</title>
     <!-- Chart.js -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
     <link rel="stylesheet" href="style.css">
@@ -92,38 +75,38 @@ $recentBorrows = $recentStmt->fetchAll();
        <div class="stats-grid">
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-label">Students</span>
+            <span class="stat-label">Clients</span>
             <span class="material-icons">school</span>
         </div>
-        <div class="stat-number"><?= $studentCount ?></div>
-        <div class="stat-sub">enrolled</div>
+        <div class="stat-number"><?= $clientCount ?></div>
+        <div class="stat-sub">registered</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-label">Books</span>
+            <span class="stat-label">Lots</span>
             <span class="material-icons">auto_stories</span>
         </div>
-        <div class="stat-number"><?= $bookCount ?></div>
-        <div class="stat-sub">in collection</div>
+        <div class="stat-number"><?= $lotCount ?></div>
+        <div class="stat-sub">in cemetery</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-label">Borrow records</span>
+            <span class="stat-label">Payment records</span>
             <span class="material-icons">history</span>
         </div>
-        <div class="stat-number"><?= $totalBorrows ?></div>
+        <div class="stat-number"><?= $totalPayments ?></div>
         <div class="stat-sub">all time</div>
     </div>
 
     <div class="stat-card">
         <div class="stat-header">
-            <span class="stat-label">Active loans</span>
+            <span class="stat-label">Pending payments</span>
             <span class="material-icons">pending_actions</span>
         </div>
-        <div class="stat-number"><?= $activeBorrows ?></div>
-        <div class="stat-sub">not returned</div>
+        <div class="stat-number"><?= $pendingPayments ?></div>
+        <div class="stat-sub">not yet verified</div>
     </div>
 </div>
     <!-- CHARTS -->
@@ -132,7 +115,7 @@ $recentBorrows = $recentStmt->fetchAll();
     <!-- Pie Chart - Book Categories-->
     <div class="chart-card">
         <div class="chart-title">
-            Books by category
+            Lots by category
             <span>
                 <span class="material-icons">category</span>
                 collection
@@ -143,7 +126,7 @@ $recentBorrows = $recentStmt->fetchAll();
     <!-- Bar Chart: Borrow Activity -->
 <div class="chart-card">
     <div class="chart-title">
-        Borrows · last 7 days
+        Payments · last 7 days
         <span>
             <span class="material-icons">trending_up</span>
             activity
@@ -157,33 +140,33 @@ $recentBorrows = $recentStmt->fetchAll();
     <div class="recent-header">
         <h3>
             <span class="material-icons">receipt_long</span>
-            Recent borrows
+            Recent payments
         </h3>
-        <a href="#">
+        <a href="index.php?section=payment">
             view all
             <span class="material-icons">arrow_forward</span>
         </a>
     </div>
-    <?php if (empty($recentBorrows)): ?>
+    <?php if (empty($recentPayments)): ?>
         <div class="borrow-row" style="color:#9e9e9e; justify-content:center;">
-            No borrow records yet.
+            No payment records yet.
         </div>
     <?php else: ?>
-        <?php foreach ($recentBorrows as $row): ?>
+        <?php foreach ($recentPayments as $row): ?>
             <div class="borrow-row">
                 <div class="borrow-student">
                     <span class="material-icons">person</span>
-                    <?= htmlspecialchars($row['student_first_name'] . ' ' . $row['student_last_name']) ?>
+                    <?= htmlspecialchars($row['client_first_name'] . ' ' . $row['client_last_name']) ?>
                 </div>
                 <div class="borrow-book">
                     <span class="material-icons">book</span>
-                    <?= htmlspecialchars($row['book_title']) ?>
+                    <?= htmlspecialchars($row['deceased_name']) ?>
                 </div>
-                <div class="borrow-status <?= $row['borrow_return_date'] ? 'returned' : 'borrowed' ?>">
+                <div class="borrow-status <?= $row['verified_at'] ? 'returned' : 'borrowed' ?>">
                     <span class="material-icons">
-                        <?= $row['borrow_return_date'] ? 'check_circle' : 'schedule' ?>
+                        <?= $row['verified_at'] ? 'check_circle' : 'schedule' ?>
                     </span>
-                    <?= $row['borrow_return_date'] ? 'Returned' : 'Borrowed' ?>
+                    <?= $row['verified_at'] ? 'Paid' : 'Unpaid' ?>
                 </div>
             </div>
         <?php endforeach; ?>
@@ -201,7 +184,7 @@ $recentBorrows = $recentStmt->fetchAll();
             purple: '#9c27b0',
             grey: '#9e9e9e'
         };
-        // ---------- DOUGHNUT : BOOKS BY CATEGORY ----------
+        // ---------- DOUGHNUT : LOTS BY CATEGORY ----------
         const catCtx = document.getElementById('categoryChart').getContext('2d');
         new Chart(catCtx, {
             type: 'doughnut',
@@ -253,7 +236,7 @@ $recentBorrows = $recentStmt->fetchAll();
                 }
             }
         });
-    // ---------- BAR: BORROWS LAST 7 DAYS ----------
+    // ---------- BAR: PAYMENTS LAST 7 DAYS ----------
 const borrowCtx = document
     .getElementById('borrowChart')
     .getContext('2d');
@@ -265,8 +248,8 @@ new Chart(borrowCtx, {
         labels: <?= json_encode($dayLabels) ?>,
 
         datasets: [{
-            label: 'Borrows',
-            data: <?= json_encode($dailyBorrows) ?>,
+            label: 'Payments',
+            data: <?= json_encode($dailyPayments) ?>,
             backgroundColor: colors.blue,
             borderRadius: 0, // Material flat bars are sharp
             barPercentage: 0.6,
@@ -289,7 +272,7 @@ new Chart(borrowCtx, {
                 cornerRadius: 4,
 
                 callbacks: {
-                    label: (ctx) => ` ${ctx.raw} borrows`
+                    label: (ctx) => ` ${ctx.raw} payments`
                 }
             }
         },
