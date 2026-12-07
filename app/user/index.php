@@ -401,10 +401,10 @@ $borrowRecords = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library Systems</title>
+    <title>User</title>
 </head>
 <body>
-    <h1>Simple Library System</h1>
+    <h1>Final Destination</h1>
     <nav>
         <a href="index.php?section=clients">Clients</a>
         <a href="index.php?section=books">Books</a>
