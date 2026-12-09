@@ -138,14 +138,19 @@ if ($section === 'payment') {
     $stmt = $pdo->query("
         SELECT
             payment.payment_id,
+            payment.amount,
             payment.payment_date,
             payment.verified_at,
             payment.payment_status,
+
             clients.client_first_name,
             clients.client_last_name,
+
             lots.deceased_name,
             lots.lot_owner
+
         FROM payment
+
         INNER JOIN clients ON payment.client_id = clients.client_id
         INNER JOIN lots ON payment.lot_id = lots.lot_id
         ORDER BY payment.payment_id DESC
@@ -156,8 +161,9 @@ if ($section === 'payment') {
 if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
     $clientId = (int) ($_POST['client_id'] ?? 0);
     $lotId = (int) ($_POST['lot_id'] ?? 0);
+    $amount = (float) ($_POST['amount'] ?? 0);
 
-    if ($clientId > 0 && $lotId > 0) {
+    if ($clientId > 0 && $lotId > 0 && $amount > 0) {
         $stmt = $pdo->prepare("
             SELECT payment_id
             FROM payment
@@ -175,8 +181,13 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
             if ($stmt->fetch()) {
                 $_SESSION['alert'] = 'A payment record already exists for this lot.';
             } else {
-                $stmt = $pdo->prepare("INSERT INTO payment (client_id, lot_id) VALUES (?, ?)");
-                $stmt->execute([$clientId, $lotId]);
+                $stmt = $pdo->prepare
+                ("INSERT INTO payment 
+                 (client_id, lot_id, amount)
+                 VALUES 
+                 (?, ?, ?)
+                 ");
+                $stmt->execute([$clientId, $lotId, $amount]);
                 $_SESSION['alert'] = 'Payment record created. Awaiting manager verification.';
             }
         }
@@ -202,6 +213,8 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
     </nav>
     <hr>
 
+<!-- CLIENTS SECTION -->
+ 
     <?php if ($section === 'clients'): ?>
         <h1>Clients</h1>
         <p><a href="index.php?section=clients&action=create">Add Client</a></p>
@@ -278,6 +291,8 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
             </table>
         <?php endif; ?>
     <?php endif; ?>
+
+<!-- LOTS SECTION -->
 
     <?php if ($section === 'lots'): ?>
         <h1>Lots</h1>
@@ -363,6 +378,8 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
         <?php endif; ?>
     <?php endif; ?>
 
+<!-- PAYMENT SECTION -->
+
     <?php if ($section === 'payment'): ?>
         <h1>Payment</h1>
         <p><a href="index.php?section=payment&action=create">Create Payment</a></p>
@@ -388,6 +405,10 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
                         <?php endforeach; ?>
                     </select>
                 </p>
+                 <p>
+                    <label>Amount</label><br>
+                    <input type="number" name="amount" step="0.01" min="1" placeholder="0.00"required>
+                </p>
                 <button type="submit">Save Payment</button>
                 <a href="index.php?section=payment">Cancel</a>
             </form>
@@ -399,6 +420,7 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
                         <th>Payment ID</th>
                         <th>Client Name</th>
                         <th>Deceased Name</th>
+                        <th>Amount Paid</th>
                         <th>Payment Date</th>
                         <th>Verification Date</th>
                         <th>Status</th>
@@ -410,6 +432,7 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
                             <td><?= htmlspecialchars($payment['payment_id']) ?></td>
                             <td><?= htmlspecialchars($payment['client_first_name'] . ' ' . $payment['client_last_name']) ?></td>
                             <td><?= htmlspecialchars($payment['deceased_name']) ?></td>
+                            <td>₱<?= htmlspecialchars(number_format((float)$payment['amount'], 2)) ?></td>
                             <td><?= htmlspecialchars($payment['payment_date']) ?></td>
                             <td><?= htmlspecialchars($payment['verified_at'] ?? 'Not Verified') ?></td>
                             <td><?= $payment['verified_at'] === null ? 'Unpaid' : 'Paid' ?></td>

@@ -430,6 +430,7 @@ if ($section === 'payment') {
         payment.payment_id,
         payment.payment_date,
         payment.verified_at,
+        payment.amount,
 
         clients.client_first_name,
         clients.client_last_name,
@@ -750,7 +751,10 @@ $paymentRecords = $stmt->fetchAll();
                         <?php endforeach; ?>
                     </select>
                 </p>
-
+                <p>
+                    <label>Amount</label><br>
+                    <input type="number" name="amount" step="0.01" min="1" placeholder="0.00"required>
+                </p>
                 <button type="submit">Save Payment</button>
                 <a href="index.php?section=payment">Cancel</a>
             </form>
@@ -764,9 +768,10 @@ $paymentRecords = $stmt->fetchAll();
                 <th>Payment ID</th>
                 <th>Client Name</th>
                 <th>Deceased Name</th>
-                <th>Reserved Date</th>
-                <th>Payment Date</th>
+                <th>Amount Paid</th>
+                <th>Verification Date</th>
                 <th>Payment Status</th>
+                <th>Status</th>
                 <th>Actions</th>
             </tr>
         </thead>
@@ -791,6 +796,9 @@ $paymentRecords = $stmt->fetchAll();
 
                     <td>
                         <?= htmlspecialchars($payment['deceased_name']) ?>
+                    </td>
+                    <td>
+                        ₱<?= htmlspecialchars(number_format((float)$payment['amount'], 2)) ?>
                     </td>
                      <td>
                         <?= htmlspecialchars($payment['payment_date']) ?>
