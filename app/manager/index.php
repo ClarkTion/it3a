@@ -8,6 +8,12 @@ require_once '../../config/config.php';
 // Determine current section
 $section = $_GET['section'] ?? 'clients';
 
+// Dashboard
+if ($section === 'dashboard') {
+    require 'dashboard.php';
+    exit;
+}
+
 // CRUD Operations
 $action = $_GET['action'] ?? '';
 
@@ -271,7 +277,7 @@ if ($section === 'payment') {
                     $_SESSION['alert'] = 'A payment record already exists for this lot.';
                 }else{
                     
-                    // Create borrow record
+                    // Create payment record
                     $stmt = $pdo->prepare("
                         INSERT INTO payment(
                             client_id,
@@ -402,11 +408,12 @@ $paymentRecords = $stmt->fetchAll();
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Library Systems</title>
+    <title>Manager</title>
 </head>
 <body>
-    <h1>Simple Library System</h1>
+    <h1>Cemetery Management System</h1>
     <nav>
+        <a href="index.php?section=dashboard">Dashboard</a>
         <a href="index.php?section=clients">Clients</a>
         <a href="index.php?section=lots">Lots</a>
         <a href="index.php?section=payment">Payment</a>
