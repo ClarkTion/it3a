@@ -77,7 +77,7 @@ global $pdo;
     // 10 secs for testing
     // 1800 secs for 30 mins session time
 
-    $timeout = 10;
+    $timeout = 60;
 
     // Check last activity
     if(isset($_SESSION['last_activity'])){

@@ -47,24 +47,23 @@ if ($section === 'clients' && $action === 'update') {
         if ($firstName !== '' && $lastName !== '' && $contact !== '') {
             $stmt = $pdo->prepare("
                 UPDATE clients
-                SET client_first_name = ?, client_last_name = ?, client_contact = ?
+                SET 
+                client_first_name = ?, 
+                client_last_name = ?, 
+                client_contact = ?
                 WHERE client_id = ?
             ");
-            $stmt->execute([$firstName, $lastName, $contact, $clientId]);
+            $stmt->execute([
+            $firstName, 
+            $lastName, 
+            $contact, 
+            $clientId
+            ]);
             $_SESSION['alert'] = 'Client updated successfully';
             header('Location: index.php?section=clients');
             exit;
         }
     }
-}
-
-if ($section === 'clients' && $action === 'delete') {
-    $clientId = (int) ($_GET['id'] ?? 0);
-    $stmt = $pdo->prepare("DELETE FROM clients WHERE client_id = ?");
-    $stmt->execute([$clientId]);
-    $_SESSION['alert'] = 'Client deleted successfully';
-    header('Location: index.php?section=clients');
-    exit;
 }
 
 // ==================== LOTS ====================
@@ -84,7 +83,7 @@ if ($section === 'lots' && $action === 'create' && $_SERVER['REQUEST_METHOD'] ==
             VALUES (?, ?, ?)
         ");
         $stmt->execute([$deceasedName, $lotOwner, $lotCategory]);
-        $_SESSION['alert'] = 'Lot created successfully';
+        $_SESSION['alert'] = 'Lot submitted! Awaiting manager approval.';
         header('Location: index.php?section=lots');
         exit;
     }
@@ -115,15 +114,6 @@ if ($section === 'lots' && $action === 'update') {
     }
 }
 
-if ($section === 'lots' && $action === 'delete') {
-    $lotId = (int) ($_GET['id'] ?? 0);
-    $stmt = $pdo->prepare("DELETE FROM lots WHERE lot_id = ?");
-    $stmt->execute([$lotId]);
-    $_SESSION['alert'] = 'Lot deleted successfully';
-    header('Location: index.php?section=lots');
-    exit;
-}
-
 // ==================== PAYMENT ====================
 if ($section === 'payment') {
     $stmt = $pdo->query("
@@ -134,8 +124,13 @@ if ($section === 'payment') {
     $clients = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     $stmt = $pdo->query("
-        SELECT lot_id, deceased_name, lot_owner, lot_category
+        SELECT 
+            lot_id,
+            deceased_name, 
+            lot_owner, 
+            lot_category
         FROM lots
+        WHERE lot_status = 'Approved'
         ORDER BY deceased_name
     ");
     $lots = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -214,24 +209,56 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
         <?php if ($action === 'create'): ?>
             <h2>Add Client</h2>
             <form method="POST">
-                <p><label>First Name</label><br><input type="text" name="client_first_name" required></p>
-                <p><label>Last Name</label><br><input type="text" name="client_last_name" required></p>
-                <p><label>Contact</label><br><input type="text" name="client_contact" required></p>
+                <p>
+                    <label>First Name</label>
+                    <br>
+                    <input type="text" name="client_first_name" required>
+                </p>
+                <p>
+                    <label>Last Name</label>
+                    <br>
+                    <input type="text" name="client_last_name" required>
+                </p>
+                <p>
+                    <label>Contact</label>
+                    <br>
+                    <input type="text" name="client_contact" required>
+                </p>
                 <button type="submit">Save</button>
                 <a href="index.php?section=clients">Cancel</a>
             </form>
         <?php elseif ($action === 'update'): ?>
             <h2>Update Client</h2>
             <form method="POST">
-                <p><label>First Name</label><br><input type="text" name="client_first_name" value="<?= htmlspecialchars($client['client_first_name'] ?? '') ?>" required></p>
-                <p><label>Last Name</label><br><input type="text" name="client_last_name" value="<?= htmlspecialchars($client['client_last_name'] ?? '') ?>" required></p>
-                <p><label>Contact</label><br><input type="text" name="client_contact" value="<?= htmlspecialchars($client['client_contact'] ?? '') ?>" required></p>
+                <p>
+                    <label>First Name</label>
+                    <br>
+                    <input type="text" name="client_first_name" value="<?= htmlspecialchars($client['client_first_name'] ?? '') ?>" required>
+                </p>
+                <p>
+                    <label>Last Name</label>
+                    <br>
+                    <input type="text" name="client_last_name" value="<?= htmlspecialchars($client['client_last_name'] ?? '') ?>" required>
+                </p>
+                <p>
+                    <label>Contact</label>
+                    <br>
+                    <input type="text" name="client_contact" value="<?= htmlspecialchars($client['client_contact'] ?? '') ?>" required>
+                </p>
                 <button type="submit">Save</button>
                 <a href="index.php?section=clients">Cancel</a>
             </form>
         <?php else: ?>
             <table border="1" cellpadding="8">
-                <thead><tr><th>ID</th><th>First Name</th><th>Last Name</th><th>Contact</th><th>Created At</th><th>Actions</th></tr></thead>
+                <thead>
+                    <tr
+                    ><th>ID</th>
+                    <th>First Name</th>
+                    <th>Last Name</th>
+                    <th>Contact</th>
+                    <th>Created At</th>
+                    <th>Actions</th>
+                </tr></thead>
                 <tbody>
                     <?php foreach ($clients as $client): ?>
                         <tr>
@@ -259,24 +286,58 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
         <?php if ($action === 'create'): ?>
             <h2>Add Lot</h2>
             <form method="POST">
-                <p><label>Deceased Name</label><br><input type="text" name="deceased_name" required></p>
-                <p><label>Owner</label><br><input type="text" name="lot_owner" required></p>
-                <p><label>Category</label><br><input type="text" name="lot_category" required></p>
+                <p>
+                    <label>Deceased Name</label>
+                    <br>
+                    <input type="text" name="deceased_name" required
+                ></p>
+                <p>
+                    <label>Owner</label>
+                    <br>
+                    <input type="text" name="lot_owner" required>
+                </p>
+                <p>
+                    <label>Location</label>
+                    <br>
+                    <input type="text" name="lot_category" required>
+                </p>
                 <button type="submit">Save</button>
                 <a href="index.php?section=lots">Cancel</a>
             </form>
         <?php elseif ($action === 'update'): ?>
             <h2>Update Lot</h2>
             <form method="POST">
-                <p><label>Deceased Name</label><br><input type="text" name="deceased_name" value="<?= htmlspecialchars($lot['deceased_name'] ?? '') ?>" required></p>
-                <p><label>Owner</label><br><input type="text" name="lot_owner" value="<?= htmlspecialchars($lot['lot_owner'] ?? '') ?>" required></p>
-                <p><label>Category</label><br><input type="text" name="lot_category" value="<?= htmlspecialchars($lot['lot_category'] ?? '') ?>" required></p>
+                <p>
+                    <label>Deceased Name</label>
+                    <br>
+                    <input type="text" name="deceased_name" value="<?= htmlspecialchars($lot['deceased_name'] ?? '') ?>" required>
+                </p>
+                <p>
+                    <label>Owner</label>
+                    <br>
+                    <input type="text" name="lot_owner" value="<?= htmlspecialchars($lot['lot_owner'] ?? '') ?>" required>
+                </p>
+                <p>
+                    <label>Category</label>
+                    <br>
+                    <input type="text" name="lot_category" value="<?= htmlspecialchars($lot['lot_category'] ?? '') ?>" required>
+                </p>
                 <button type="submit">Update</button>
                 <a href="index.php?section=lots">Cancel</a>
             </form>
         <?php else: ?>
             <table border="1" cellpadding="8">
-                <thead><tr><th>ID</th><th>Deceased Name</th><th>Owner</th><th>Category</th><th>Reserved At</th><th>Actions</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Deceased Name</th>
+                        <th>Owner</th>
+                        <th>Location</th>
+                        <th>Reserved At</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <?php foreach ($lots as $lot): ?>
                         <tr>
@@ -285,10 +346,15 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
                             <td><?= htmlspecialchars($lot['lot_owner']) ?></td>
                             <td><?= htmlspecialchars($lot['lot_category']) ?></td>
                             <td><?= htmlspecialchars($lot['lot_reserved_at'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($lot['lot_status'])?></td>
                             <td>
+                                <?php if ($lot['lot_status'] === 'Pending'): ?>
                                 <a href="index.php?section=lots&action=update&id=<?= $lot['lot_id'] ?>">Edit</a>
                                 |
                                 <a href="index.php?section=lots&action=delete&id=<?= $lot['lot_id'] ?>" onclick="return confirm('Are you sure you want to delete this lot?');">Delete</a>
+                                <?php else: ?>
+                                    Locked(<?=htmlspecialchars($lot['lot_status'])?>)
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>
@@ -328,7 +394,16 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
         <?php else: ?>
             <h2>Payment Table</h2>
             <table border="1" cellpadding="8">
-                <thead><tr><th>Payment ID</th><th>Client Name</th><th>Deceased Name</th><th>Payment Date</th><th>Verification Date</th><th>Status</th></tr></thead>
+                <thead>
+                    <tr>
+                        <th>Payment ID</th>
+                        <th>Client Name</th>
+                        <th>Deceased Name</th>
+                        <th>Payment Date</th>
+                        <th>Verification Date</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
                 <tbody>
                     <?php foreach ($paymentRecords as $payment): ?>
                         <tr>

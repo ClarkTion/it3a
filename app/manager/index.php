@@ -142,9 +142,11 @@ if ($section === 'lots' && $action === 'create') {
                 INSERT INTO lots (
                     deceased_name,
                     lot_owner,
-                    lot_category
+                    lot_category,
+                    lot_status,
+                    approved_at
                 )
-                VALUES (?, ?, ?)
+                VALUES (?, ?, ?, 'Approved', CURRENT_TIMESTAMP)
             ");
 
             $stmt->execute([
@@ -153,11 +155,59 @@ if ($section === 'lots' && $action === 'create') {
                 $category,
             ]);
 
+            $_SESSION['alert'] = 'Lot Created and Approved SuccessFully';
+
             header("Location: index.php?section=lots");
             exit;
         }
     }
 }
+    // Approve Lot
+    if ($section === 'lots' && $action === 'approve'){
+        $lotId = (int) ($_GET['id'] ?? 0);
+
+        $stmt = $pdo-> prepare("
+            UPDATE lots
+            SET 
+                lot_status =
+                'Approved',
+                approved_at = CURRENT_TIMESTAMP
+            WHERE lot_id = ?
+            AND 
+                lot_status = 'Pending'
+            ");
+        $stmt->execute([$lotId]);
+
+        $_SESSION['alert'] = ($stmt->rowCount() > 0)
+            ? 'Lot Approved!'
+            : 'Lot is already proccessed or not found.';
+        header("Location: index.php?section=lots");
+        exit;
+    }
+
+    //Reject Lot
+    if ($section === 'lots' && $action === 'reject'){
+        $lotId = (int) ($_GET['id'] ?? 0);
+
+        $stmt = $pdo-> prepare("
+            UPDATE lots
+            SET
+                lot_status = 'Rejected'
+            WHERE lot_id = ?
+            AND
+                lot_status = 'Pending'
+            ");
+        
+        $stmt->execute([$lotId]);
+
+        $_SESSION['alert'] = ($stmt->rowCount() > 0)
+            ? 'Lot Rejected!'
+            : 'Lot is already processed or not found.';
+        header("Location: index.php?section=lots");
+        exit;
+    }
+    
+
 
 // Lot Update
 if ($section === 'lots' && $action === 'update') {
@@ -421,6 +471,27 @@ $paymentRecords = $stmt->fetchAll();
     </nav>
     <hr>
 
+    <?php 
+    $pendingLotsCount = (int) $pdo->query("
+        SELECT COUNT(*)
+        FROM lots
+        WHERE lot_status = 'Pending'
+        ")->fetchColumn();
+    ?>
+
+    <?php if ($pendingLotsCount > 0): ?>
+        <div 
+        style =
+        "background: #fff3cd;
+        border: 1px solid #ffeeba;
+        padding: 10px;
+        margin-bottom: 15px;
+        ">
+        <strong>Notification:</strong> You have <strong><?= $pendingLotsCount ?></strong> pending lot request(s) waiting for approval.
+        <a href="index.php?section=lots">Review Now</a>
+    </div>
+<?php endif; ?>
+
     <?php if ($section === 'clients'): ?>
         <h1>Clients</h1>
         <p>
@@ -603,8 +674,9 @@ $paymentRecords = $stmt->fetchAll();
                         <th>ID</th>
                         <th>Deceased Name</th>
                         <th>Owner</th>
-                        <th>Category</th>
+                        <th>Location</th>
                         <th>Reserved At</th>
+                        <th>Status</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
@@ -616,7 +688,16 @@ $paymentRecords = $stmt->fetchAll();
                             <td><?= htmlspecialchars($lot['lot_owner']) ?></td>
                             <td><?= htmlspecialchars($lot['lot_category']) ?></td>
                             <td><?= htmlspecialchars($lot['lot_reserved_at'] ?? '') ?></td>
+                            <td><?= htmlspecialchars($lot['lot_status'])?></td>
                             <td>
+                                <?php if ($lot['lot_status'] === 'Pending'): ?>
+                                    <a href = "index.php?section=lots&action=approve&id=<?= $lot['lot_id']?>"
+                                        onclick="return confirm('Approve this lot reservation?');">Approve</a>
+                                        |
+                                    <a href = "index.php?section=lots&action=reject&id=<?=$lot['lot_id']?>"
+                                        onclick="return confirm('Reject this lot reservation?');">Reject</a>
+                                        |
+                                    <?php endif; ?>
                                 <a href="index.php?section=lots&action=update&id=<?= $lot['lot_id'] ?>">Edit</a>
                                 |
                                 <a href="index.php?section=lots&action=delete&id=<?= $lot['lot_id'] ?>"
