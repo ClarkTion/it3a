@@ -24,13 +24,13 @@ CREATE TABLE IF NOT EXISTS lots(
     -- Primary key for lots table
     lot_id INT AUTO_INCREMENT PRIMARY KEY,
 
-    -- Book details
+    -- Lots details
     deceased_name VARCHAR(50) NOT NULL,
     lot_owner VARCHAR(100) NOT NULL,
     lot_category VARCHAR(50) NOT NULL,
     lot_reserved_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 
-    -- Book created at timestamp
+    -- Lots created at timestamp
     lot_reserved_at TIMESTAMP NOT NULL
     DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB
@@ -83,7 +83,7 @@ INSERT INTO clients (
     ('Olivia', 'Rodrigo', '789012'),
     ('Sabrina', 'Carpenter', '345678');
   
--- Insert statement #2: Insert Books
+-- Insert statement #2: Insert lots
   INSERT INTO lots (
     deceased_name,
     lot_owner,
@@ -94,7 +94,7 @@ INSERT INTO clients (
     ('Jose Reyes', 'Clara Reyes', 'Mausoleum');
     
 
--- Insert statement #3: Insert Borrow transactions
+-- Insert statement #3: Insert Payment transactions
 INSERT INTO payment (
     client_id,
     lot_id

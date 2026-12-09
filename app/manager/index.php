@@ -1,6 +1,7 @@
 <?php
 require_once '../../config/config.php';
 
+requireRole('manager');
 
 // Session
 //session_start();
