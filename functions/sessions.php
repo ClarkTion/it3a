@@ -53,7 +53,7 @@ function endUserSession($pdo){
 }
 
     // Function check user for active session
-    function hasActiveSession($pdo, $user_id){
+    function hasActiveUserSession($pdo, $user_id){
         $stmt = $pdo->prepare("
             SELECT session_id
             FROM user_sessions

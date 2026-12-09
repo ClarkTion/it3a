@@ -847,11 +847,7 @@ $paymentRecords = $stmt->fetchAll();
     <?php endif; ?>
     <?php endif; ?>
 
- <a href="../auth/signout.php">Sign Out</a>
-
-  
-
-    
+ <a href="../../auth/signout.php">Sign Out</a> 
 </body>
   <?php if (isset($_SESSION['alert'])): ?>
         <script>

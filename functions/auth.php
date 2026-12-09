@@ -30,7 +30,7 @@ function loginUser($pdo,$login,$password){
 
 
     //Check if user already has an active session
-    if(hasActiveSession($pdo, $user['user_id'])){
+    if(hasActiveUserSession($pdo, $user['user_id'])){
         return 'active_session';
     }
 

@@ -443,7 +443,7 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
         <?php endif; ?>
     <?php endif; ?>
 
-    <p><a href="../auth/signout.php">Sign Out</a></p>
+    <p><a href="../../auth/signout.php">Sign Out</a></p>
 
     <?php if (isset($_SESSION['alert'])): ?>
         <script>alert(<?= json_encode($_SESSION['alert']) ?>);</script>
