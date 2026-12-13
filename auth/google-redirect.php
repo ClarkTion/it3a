@@ -1,5 +1,5 @@
 <?php
-require_once(__DIR__ . '../../config/config.php');
+require_once(__DIR__ . '/../config/config.php');
 
 $client = new Google\Client();
 $client->setClientId(GOOGLE_CLIENT_ID);
