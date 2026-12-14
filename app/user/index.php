@@ -205,7 +205,7 @@ if ($section === 'payment' && $action === 'create' && $_SERVER['REQUEST_METHOD']
     <title>User</title>
 </head>
 <body>
-    <h1>Cemetery Management System</h1>
+    <h1>Libing Things</h1>
     <nav>
         <a href="index.php?section=clients">Clients</a>
         <a href="index.php?section=lots">Lots</a>
