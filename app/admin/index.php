@@ -151,7 +151,7 @@ $activities = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <body>
 
     <header class="app-header">
-        <h1><span class="material-icons">terrain</span> Libing Things Dashboard</h1>
+        <h1><span class="material-icons">terrain</span> Welcome to Libing Things, Admin!</h1>
         <nav class="nav-links">
             <a href="../../auth/signout.php">
                 <span class="material-icons">logout</span>
