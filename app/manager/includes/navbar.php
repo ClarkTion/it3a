@@ -105,8 +105,8 @@ function navAction($section, $currentSection){
 </style>
 
 <header class="app-header">
-    <h1><span class="material-icons">local_library</span> 
-    Cemetery Dashboard
+    <h1><span class="material-icons">terrain</span> 
+    Libing Things Dashboard
     </h1>
 
     <nav class="nav-links">
@@ -128,6 +128,11 @@ function navAction($section, $currentSection){
         <a href="index.php?section=payment" class="<?= navAction('payment', $currentSection) ?>">
         <span class="material-icons">swap_horiz</span>
         Payment
+        </a>
+
+        <a href="../../auth/signout.php">
+        <span class="material-icons">logout</span>
+        Sign Out
         </a>
 
     </nav>

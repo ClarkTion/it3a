@@ -42,6 +42,7 @@ $activities = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
 <body>
 
+
     <h1>Activity Logs</h1>
 
     <p>

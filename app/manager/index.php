@@ -7,7 +7,7 @@ requireRole('manager');
 //session_start();
 
 // Determine current section
-$section = $_GET['section'] ?? 'clients';
+$section = $_GET['section'] ?? 'dashboard';
 
 // Dashboard
 if ($section === 'dashboard') {
@@ -461,16 +461,13 @@ $paymentRecords = $stmt->fetchAll();
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Manager</title>
+    <link rel="stylesheet" href="style.css?v=<?= time() ?>">
 </head>
 <body>
-    <h1>Cemetery Management System</h1>
-    <nav>
-        <a href="index.php?section=dashboard">Dashboard</a>
-        <a href="index.php?section=clients">Clients</a>
-        <a href="index.php?section=lots">Lots</a>
-        <a href="index.php?section=payment">Payment</a>
-    </nav>
-    <hr>
+
+    <?php include 'includes/navbar.php'; ?>
+
+    <div class="dashboard">
 
     <?php 
     $pendingLotsCount = (int) $pdo->query("
@@ -481,197 +478,175 @@ $paymentRecords = $stmt->fetchAll();
     ?>
 
     <?php if ($pendingLotsCount > 0): ?>
-        <div 
-        style =
-        "background: #fff3cd;
-        border: 1px solid #ffeeba;
-        padding: 10px;
-        margin-bottom: 15px;
-        ">
-        <strong>Notification:</strong> You have <strong><?= $pendingLotsCount ?></strong> pending lot request(s) waiting for approval.
-        <a href="index.php?section=lots">Review Now</a>
-    </div>
-<?php endif; ?>
+        <div class="notice">
+            <div><strong>Notification:</strong> You have <strong><?= $pendingLotsCount ?></strong> pending lot request(s) waiting for approval.</div>
+            <a href="index.php?section=lots">Review Now</a>
+        </div>
+    <?php endif; ?>
 
     <?php if ($section === 'clients'): ?>
-        <h1>Clients</h1>
-        <p>
-            <a href="index.php?section=clients&action=create">
-                Add Client
-            </a>
-        </p>
+        <div class="page-card">
+            <div class="page-header">
+                <h3><span class="material-icons">people</span> Clients</h3>
+                <a class="btn" href="index.php?section=clients&action=create">
+                    <span class="material-icons">add</span> Add Client
+                </a>
+            </div>
 
-        <?php if ($action === 'create'): ?>
+            <?php if ($action === 'create'): ?>
 
-            <h2>Add Client</h2>
+                <h4 class="form-title">Add Client</h4>
 
-            <form method="POST">
-                <p>
-                    <label>First Name</label>
-                    <br>
-                    <input type="text" name="client_first_name" required />
-                </p>
-                <p>
-                    <label>Last Name</label>
-                    <br>
-                    <input type="text" name="client_last_name" required />
-                </p>
-                <p>
-                    <label>Contact</label>
-                    <br>
-                    <input type="text" name="client_contact" required />
-                </p>
+                <form class="form" method="POST">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" name="client_first_name" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" name="client_last_name" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Contact</label>
+                        <input type="text" name="client_contact" required />
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Save</button>
+                        <a class="btn-flat" href="index.php?section=clients">Cancel</a>
+                    </div>
+                </form>
 
-                <button type="submit">Save</button>
-                <a href="index.php?section=clients">Cancel</a>
-            </form>
+            <?php elseif ($action === 'update'): ?>
 
-        <?php elseif ($action === 'update'): ?>
+                <h4 class="form-title">Update Client</h4>
 
-            <h2>Update Client</h2>
+                <form class="form" method="POST">
+                    <div class="form-group">
+                        <label>First Name</label>
+                        <input type="text" name="client_first_name"
+                               value="<?= htmlspecialchars($client['client_first_name'] ?? '') ?>" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Last Name</label>
+                        <input type="text" name="client_last_name"
+                               value="<?= htmlspecialchars($client['client_last_name'] ?? '') ?>" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Contact</label>
+                        <input type="text" name="client_contact"
+                               value="<?= htmlspecialchars($client['client_contact'] ?? '') ?>" required />
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Save</button>
+                        <a class="btn-flat" href="index.php?section=clients">Cancel</a>
+                    </div>
+                </form>
 
-            <form method="POST">
-                <p>
-                    <label>First Name</label>
-                    <br>
-                    <input type="text"
-                           name="client_first_name"
-                           value="<?= htmlspecialchars($client['client_first_name'] ?? '') ?>"
-                           required />
-                </p>
-                <p>
-                    <label>Last Name</label>
-                    <br>
-                    <input type="text"
-                           name="client_last_name"
-                           value="<?= htmlspecialchars($client['client_last_name'] ?? '') ?>"
-                           required />
-                </p>
-                <p>
-                    <label>Contact</label>
-                    <br>
-                    <input type="text"
-                           name="client_contact"
-                           value="<?= htmlspecialchars($client['client_contact'] ?? '') ?>"
-                           required />
-                </p>
+            <?php else: ?>
 
-                <button type="submit">Save</button>
-                <a href="index.php?section=clients">Cancel</a>
-            </form>
-
-        <?php else: ?>
-
-            <table border="1" cellpadding="8">
-                <thead>
-                    <tr>
+                <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
                         <th>ID</th>
                         <th>First Name</th>
                         <th>Last Name</th>
                         <th>Contact</th>
                         <th>Created At</th>
                         <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($clients as $client): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($client['client_id']) ?></td>
-                            <td><?= htmlspecialchars($client['client_first_name']) ?></td>
-                            <td><?= htmlspecialchars($client['client_last_name']) ?></td>
-                            <td><?= htmlspecialchars($client['client_contact']) ?></td>
-                            <td><?= htmlspecialchars($client['client_created_at'] ?? '') ?></td>
-                            <td>
-                                <a href="index.php?section=clients&action=update&id=<?= $client['client_id'] ?>">Edit</a>
-                                |
-                                <a href="index.php?section=clients&action=delete&id=<?= $client['client_id'] ?>"
-                                   onclick="return confirm('Are you sure deleting this client?');">Delete</a>
-                            </td>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($clients)): ?>
+                            <tr><td colspan="6" class="table-empty">No clients yet.</td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($clients as $client): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($client['client_id']) ?></td>
+                                <td><?= htmlspecialchars($client['client_first_name']) ?></td>
+                                <td><?= htmlspecialchars($client['client_last_name']) ?></td>
+                                <td><?= htmlspecialchars($client['client_contact']) ?></td>
+                                <td><?= htmlspecialchars($client['client_created_at'] ?? '') ?></td>
+                                <td>
+                                    <a class="action-link" href="index.php?section=clients&action=update&id=<?= $client['client_id'] ?>">Edit</a>
+                                    <a class="action-link danger"
+                                       href="index.php?section=clients&action=delete&id=<?= $client['client_id'] ?>"
+                                       onclick="return confirm('Are you sure deleting this client?');">Delete</a>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+                </div>
 
-        <?php endif; ?>
-
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 
     <?php if ($section === 'lots'): ?>
-        <h1>Lots</h1>
-        <p>
-            <a href="index.php?section=lots&action=create">
-                Add Lot
-            </a>
-        </p>
+        <div class="page-card">
+            <div class="page-header">
+                <h3><span class="material-icons">terrain</span> Lots</h3>
+                <a class="btn" href="index.php?section=lots&action=create">
+                    <span class="material-icons">add</span> Add Lot
+                </a>
+            </div>
 
-        <?php if ($action === 'create'): ?>
+            <?php if ($action === 'create'): ?>
 
-            <h2>Add Lot</h2>
+                <h4 class="form-title">Add Lot</h4>
 
-            <form method="POST">
-                <p>
-                    <label>Deceased Name:</label>
-                    <br>
-                    <input type="text" name="deceased_name" required />
-                </p>
+                <form class="form" method="POST">
+                    <div class="form-group">
+                        <label>Deceased Name:</label>
+                        <input type="text" name="deceased_name" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Owner:</label>
+                        <input type="text" name="lot_owner" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Category:</label>
+                        <input type="text" name="lot_category" required />
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Save</button>
+                        <a class="btn-flat" href="index.php?section=lots">Cancel</a>
+                    </div>
+                </form>
 
-                <p>
-                    <label>Owner:</label>
-                    <br>
-                    <input type="text" name="lot_owner" required />
-                </p>
+            <?php elseif ($action === 'update'): ?>
 
-                <p>
-                    <label>Category:</label>
-                    <br>
-                    <input type="text" name="lot_category" required />
-                </p>
+                <h4 class="form-title">Update Lot</h4>
 
-                <button type="submit">Save</button>
-                <a href="index.php?section=lots">Cancel</a>
-            </form>
+                <form class="form" method="POST">
+                    <div class="form-group">
+                        <label>Deceased Name:</label>
+                        <input type="text" name="deceased_name"
+                               value="<?= htmlspecialchars($lot['deceased_name'] ?? '') ?>" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Owner</label>
+                        <input type="text" name="lot_owner"
+                               value="<?= htmlspecialchars($lot['lot_owner'] ?? '') ?>" required />
+                    </div>
+                    <div class="form-group">
+                        <label>Category:</label>
+                        <input type="text" name="lot_category"
+                               value="<?= htmlspecialchars($lot['lot_category'] ?? '') ?>" required />
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Update</button>
+                        <a class="btn-flat" href="index.php?section=lots">Cancel</a>
+                    </div>
+                </form>
 
-        <?php elseif ($action === 'update'): ?>
+            <?php else: ?>
 
-            <h2>Update Lot</h2>
-
-            <form method="POST">
-                <p>
-                    <label>Deceased Name:</label>
-                    <br>
-                    <input type="text"
-                           name="deceased_name"
-                           value="<?= htmlspecialchars($lot['deceased_name'] ?? '') ?>"
-                           required />
-                </p>
-
-                <p>
-                    <label>Owner</label>
-                    <br>
-                    <input type="text"
-                           name="lot_owner"
-                           value="<?= htmlspecialchars($lot['lot_owner'] ?? '') ?>"
-                           required />
-                </p>
-
-                <p>
-                    <label>Category:</label>
-                    <br>
-                    <input type="text"
-                           name="lot_category"
-                           value="<?= htmlspecialchars($lot['lot_category'] ?? '') ?>"
-                           required />
-                </p>
-
-                <button type="submit">Update</button>
-                <a href="index.php?section=lots">Cancel</a>
-            </form>
-
-        <?php else: ?>
-
-            <table border="1" cellpadding="8">
-                <thead>
-                    <tr>
+                <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
                         <th>ID</th>
                         <th>Deceased Name</th>
                         <th>Owner</th>
@@ -679,180 +654,164 @@ $paymentRecords = $stmt->fetchAll();
                         <th>Reserved At</th>
                         <th>Status</th>
                         <th>Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <?php foreach ($lots as $lot): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($lot['lot_id']) ?></td>
-                            <td><?= htmlspecialchars($lot['deceased_name']) ?></td>
-                            <td><?= htmlspecialchars($lot['lot_owner']) ?></td>
-                            <td><?= htmlspecialchars($lot['lot_category']) ?></td>
-                            <td><?= htmlspecialchars($lot['lot_reserved_at'] ?? '') ?></td>
-                            <td><?= htmlspecialchars($lot['lot_status'])?></td>
-                            <td>
-                                <?php if ($lot['lot_status'] === 'Pending'): ?>
-                                    <a href = "index.php?section=lots&action=approve&id=<?= $lot['lot_id']?>"
-                                        onclick="return confirm('Approve this lot reservation?');">Approve</a>
-                                        |
-                                    <a href = "index.php?section=lots&action=reject&id=<?=$lot['lot_id']?>"
-                                        onclick="return confirm('Reject this lot reservation?');">Reject</a>
-                                        |
-                                    <?php endif; ?>
-                                <a href="index.php?section=lots&action=update&id=<?= $lot['lot_id'] ?>">Edit</a>
-                                |
-                                <a href="index.php?section=lots&action=delete&id=<?= $lot['lot_id'] ?>"
-                                   onclick="return confirm('Are you sure deleting this lot?');">Delete</a>
-                            </td>
                         </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-
-        <?php endif; ?>
-
-    <?php endif; ?>
-
-    <?php   if ($section === 'payment'): ?>
-        <h1>Payment</h1>
-        <p>
-            <a href="index.php?section=payment&action=create">
-                Create Payment
-            </a>
-        </p>
-        
-        <?php if ($action === 'create'): ?>
-            <h3>Create Payment</h3>
-            <form method="POST">
-                <p>
-                    <label>Client:</label>
-                    <br>
-                    <select name="client_id" required>
-                        <option value="">
-                            -- Select Client --
-                        </option>
-                        <?php foreach ($clients as $client): ?>
-                            <option value="<?= $client['client_id'] ?>">
-                                <?= htmlspecialchars($client['client_first_name'] . ' ' . $client['client_last_name']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </select>
-                </p>
-
-                <p>
-                    <label>Lots:</label>
-                    <br>
-                    <select name="lot_id" required>
-                        <option value="">-- Select Lot --</option>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($lots)): ?>
+                            <tr><td colspan="7" class="table-empty">No lots yet.</td></tr>
+                        <?php endif; ?>
                         <?php foreach ($lots as $lot): ?>
-                            <option value="<?= $lot['lot_id'] ?>">
-                                <?= htmlspecialchars($lot['deceased_name'] . '('. $lot['lot_category']. ')') ?>
-                            </option>
+                            <?php $lotStatus = $lot['lot_status']; ?>
+                            <tr>
+                                <td><?= htmlspecialchars($lot['lot_id']) ?></td>
+                                <td><?= htmlspecialchars($lot['deceased_name']) ?></td>
+                                <td><?= htmlspecialchars($lot['lot_owner']) ?></td>
+                                <td><?= htmlspecialchars($lot['lot_category']) ?></td>
+                                <td><?= htmlspecialchars($lot['lot_reserved_at'] ?? '') ?></td>
+                                <td>
+                                    <span class="chip <?= $lotStatus === 'Approved' ? 'paid' : ($lotStatus === 'Rejected' ? 'rejected' : 'unpaid') ?>">
+                                        <span class="material-icons"><?= $lotStatus === 'Approved' ? 'check_circle' : ($lotStatus === 'Rejected' ? 'cancel' : 'schedule') ?></span>
+                                        <?= htmlspecialchars($lotStatus) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <?php if ($lot['lot_status'] === 'Pending'): ?>
+                                        <a class="action-link success" href="index.php?section=lots&action=approve&id=<?= $lot['lot_id'] ?>"
+                                           onclick="return confirm('Approve this lot reservation?');">Approve</a>
+                                        <a class="action-link danger" href="index.php?section=lots&action=reject&id=<?= $lot['lot_id'] ?>"
+                                           onclick="return confirm('Reject this lot reservation?');">Reject</a>
+                                    <?php endif; ?>
+                                    <a class="action-link" href="index.php?section=lots&action=update&id=<?= $lot['lot_id'] ?>">Edit</a>
+                                    <a class="action-link danger"
+                                       href="index.php?section=lots&action=delete&id=<?= $lot['lot_id'] ?>"
+                                       onclick="return confirm('Are you sure deleting this lot?');">Delete</a>
+                                </td>
+                            </tr>
                         <?php endforeach; ?>
-                    </select>
-                </p>
-                <p>
-                    <label>Amount</label><br>
-                    <input type="number" name="amount" step="0.01" min="1" placeholder="0.00"required>
-                </p>
-                <button type="submit">Save Payment</button>
-                <a href="index.php?section=payment">Cancel</a>
-            </form>
-        <?php else: ?>
-                            
-              <h2>Payment Table</h2>
+                    </tbody>
+                </table>
+                </div>
 
-        <table border="1" cellpadding="8">
-        <thead>
-            <tr>
-                <th>Payment ID</th>
-                <th>Client Name</th>
-                <th>Deceased Name</th>
-                <th>Amount Paid</th>
-                <th>Verification Date</th>
-                <th>Payment Status</th>
-                <th>Status</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-
-        <tbody>
-
-            <?php foreach($paymentRecords as $payment): ?>
-
-                <tr>
-
-                    <td>
-                        <?= htmlspecialchars($payment['payment_id']) ?>
-                    </td>
-
-                    <td>
-                        <?= htmlspecialchars(
-                            $payment['client_first_name']
-                            . " "
-                            . $payment['client_last_name']
-                        ) ?>
-                    </td>
-
-                    <td>
-                        <?= htmlspecialchars($payment['deceased_name']) ?>
-                    </td>
-                    <td>
-                        ₱<?= htmlspecialchars(number_format((float)$payment['amount'], 2)) ?>
-                    </td>
-                     <td>
-                        <?= htmlspecialchars($payment['payment_date']) ?>
-                    </td>
-
-
-                    <td>
-                        <?php if($payment['verified_at'] === null): ?>
-
-                            Not Verified Yet
-
-                      <?php else: ?>
-
-                            <?= htmlspecialchars($payment['verified_at']) ?>
-
-                            <?php endif; ?>
-
-                    </td>
-                    <td>
-                    
-                    <?php if ($payment['verified_at'] !== null): ?>
-
-                            Paid
-
-                       <?php else: ?>
-
-                           Unpaid
-
-                             <?php endif; ?>
-
-                    </td>
-                
-                    <td>
-                        <?php if($payment['verified_at'] === null): ?>
-                            <a 
-                                href="index.php?section=payment&action=approve&id=<?= $payment['payment_id'] ?>"
-                               onclick="return confirm('Verify and approve this reservation?');" >Approve</a>
-                        <?php else: ?>
-                            Paid   
-                        <?php endif; ?>      
-                    </td>
-                </tr>
-            <?php endforeach; ?>
-        </tbody>
-        </table>
-    <?php endif; ?>
+            <?php endif; ?>
+        </div>
     <?php endif; ?>
 
- <a href="../../auth/signout.php">Sign Out</a> 
-</body>
-  <?php if (isset($_SESSION['alert'])): ?>
+    <?php if ($section === 'payment'): ?>
+        <div class="page-card">
+            <div class="page-header">
+                <h3><span class="material-icons">receipt_long</span> Payment</h3>
+                <a class="btn" href="index.php?section=payment&action=create">
+                    <span class="material-icons">add</span> Create Payment
+                </a>
+            </div>
+
+            <?php if ($action === 'create'): ?>
+
+                <h4 class="form-title">Create Payment</h4>
+
+                <form class="form" method="POST">
+                    <div class="form-group">
+                        <label>Client:</label>
+                        <select name="client_id" required>
+                            <option value="">-- Select Client --</option>
+                            <?php foreach ($clients as $client): ?>
+                                <option value="<?= $client['client_id'] ?>">
+                                    <?= htmlspecialchars($client['client_first_name'] . ' ' . $client['client_last_name']) ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Lots:</label>
+                        <select name="lot_id" required>
+                            <option value="">-- Select Lot --</option>
+                            <?php foreach ($lots as $lot): ?>
+                                <option value="<?= $lot['lot_id'] ?>">
+                                    <?= htmlspecialchars($lot['deceased_name'] . '('. $lot['lot_category']. ')') ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Amount</label>
+                        <input type="number" name="amount" step="0.01" min="1" placeholder="0.00" required>
+                    </div>
+
+                    <div class="form-actions">
+                        <button class="btn" type="submit">Save Payment</button>
+                        <a class="btn-flat" href="index.php?section=payment">Cancel</a>
+                    </div>
+                </form>
+
+            <?php else: ?>
+
+                <div class="table-wrap">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                        <th>Payment ID</th>
+                        <th>Client Name</th>
+                        <th>Deceased Name</th>
+                        <th>Amount Paid</th>
+                        <th>Verification Date</th>
+                        <th>Payment Status</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($paymentRecords)): ?>
+                            <tr><td colspan="8" class="table-empty">No payment records yet.</td></tr>
+                        <?php endif; ?>
+                        <?php foreach ($paymentRecords as $payment): ?>
+                            <tr>
+                                <td><?= htmlspecialchars($payment['payment_id']) ?></td>
+                                <td><?= htmlspecialchars($payment['client_first_name'] . ' ' . $payment['client_last_name']) ?></td>
+                                <td><?= htmlspecialchars($payment['deceased_name']) ?></td>
+                                <td>₱<?= htmlspecialchars(number_format((float)$payment['amount'], 2)) ?></td>
+                                <td><?= htmlspecialchars($payment['payment_date']) ?></td>
+                                <td>
+                                    <?php if ($payment['verified_at'] === null): ?>
+                                        Not Verified Yet
+                                    <?php else: ?>
+                                        <?= htmlspecialchars($payment['verified_at']) ?>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if ($payment['verified_at'] !== null): ?>
+                                        <span class="chip paid"><span class="material-icons">check_circle</span> Paid</span>
+                                    <?php else: ?>
+                                        <span class="chip unpaid"><span class="material-icons">schedule</span> Unpaid</span>
+                                    <?php endif; ?>
+                                </td>
+                                <td>
+                                    <?php if ($payment['verified_at'] === null): ?>
+                                        <a class="action-link success"
+                                           href="index.php?section=payment&action=approve&id=<?= $payment['payment_id'] ?>"
+                                           onclick="return confirm('Verify and approve this reservation?');">Approve</a>
+                                    <?php else: ?>
+                                        Paid
+                                    <?php endif; ?>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+                </div>
+
+            <?php endif; ?>
+        </div>
+    <?php endif; ?>
+
+    </div>
+
+    <?php if (isset($_SESSION['alert'])): ?>
         <script>
             alert(<?= json_encode($_SESSION['alert']) ?>);
         </script>
         <?php unset($_SESSION['alert']); ?>
     <?php endif; ?>
+</body>
 </html>
